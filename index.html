@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>memories</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins', sans-serif;
+    background: linear-gradient(135deg,#ff758c,#ff7eb3);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:white;
+}
+
+h1{
+    font-family:'Great Vibes', cursive;
+    font-size:3.5rem;
+    margin-top:30px;
+    text-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.container{
+    width:95%;
+    max-width:1100px;
+    margin:30px auto;
+}
+
+.upload-box{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(15px);
+    padding:25px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.upload-btn{
+    background:white;
+    color:#ff4d6d;
+    border:none;
+    padding:12px 25px;
+    border-radius:30px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.upload-btn:hover{
+    transform:scale(1.05);
+}
+
+.info{
+    font-size:0.9rem;
+    margin-top:10px;
+    opacity:0.9;
+}
+
+.gallery{
+    margin-top:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    transition:transform 0.3s;
+}
+
+.card:hover{
+    transform:scale(1.03);
+}
+
+.card img,
+.card video{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+}
+
+.delete-btn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:#ff4d6d;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:0.8rem;
+}
+
+footer{
+    margin-top:auto;
+    padding:20px;
+    font-size:0.9rem;
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+<h1>memories</h1>
+
+<div class="container">
+    <div class="upload-box">
+        <button class="upload-btn" onclick="triggerUpload()">Upload Memories</button>
+        <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+        <div class="info">Maksimal ukuran per file 15MB</div>
+    </div>
+
+    <div class="gallery" id="gallery"></div>
+</div>
+
+<footer>web by farhan</footer>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const gallery = document.getElementById("gallery");
+
+const MAX_SIZE = 15 * 1024 * 1024;
+
+let mediaList = JSON.parse(localStorage.getItem("memoriesData")) || [];
+
+function saveToStorage(){
+    localStorage.setItem("memoriesData", JSON.stringify(mediaList));
+}
+
+function renderGallery(){
+    gallery.innerHTML = "";
+    mediaList.forEach((item, index)=>{
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        let mediaElement;
+        if(item.type.startsWith("image")){
+            mediaElement = document.createElement("img");
+        }else{
+            mediaElement = document.createElement("video");
+            mediaElement.controls = true;
+        }
+
+        mediaElement.src = item.data;
+        card.appendChild(mediaElement);
+
+        const delBtn = document.createElement("button");
+        delBtn.classList.add("delete-btn");
+        delBtn.textContent = "Hapus";
+        delBtn.onclick = ()=>{
+            mediaList.splice(index,1);
+            saveToStorage();
+            renderGallery();
+        };
+
+        card.appendChild(delBtn);
+        gallery.appendChild(card);
+    });
+}
+
+function triggerUpload(){
+    fileInput.click();
+}
+
+fileInput.addEventListener("change", function(){
+    const file = this.files[0];
+    if(!file) return;
+
+    if(file.size > MAX_SIZE){
+        alert("File terlalu besar. Maksimal 15MB.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e){
+        mediaList.push({
+            type: file.type,
+            data: e.target.result
+        });
+        saveToStorage();
+        renderGallery();
+    };
+    reader.readAsDataURL(file);
+
+    fileInput.value = "";
+});
+
+renderGallery();
+</script>
+
+</body>
+</html>
